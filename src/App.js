@@ -3,12 +3,13 @@ import React, { useState } from 'react';
 function App() {
   const [apiData, setApiData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [documentNumber, setDocumentNumber] = useState('1234888490');
   const handleButtonClick = async () => {
     setLoading(true);
     
     try {
       // 1. Hacer petición a la API de Falabella usando credentials automáticas
-      const response = await fetch('https://www.falabella.services/user/v1/users?limit=10&page=1&documentNumber=1234888490', {
+      const response = await fetch(`https://www.falabella.services/user/v1/users?limit=10&page=1&documentNumber=${documentNumber}`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -47,18 +48,29 @@ function App() {
       }
 
       // 5. Crear mensaje con toda la información
-      let message = '=== INFORMACIÓN COMPLETA ===\n\n';
+      let message = '=== BÚSQUEDA DE USUARIOS FALABELLA ===\n\n';
       
       // API Data
-      message += '🌐 DATOS DE API FALABELLA:\n';
-      message += `Status: ${response.status} ${response.statusText}\n`;
-      message += `Users encontrados: ${apiResponseData.data?.users?.length || 0}\n`;
-      message += `Total en DB: ${apiResponseData.meta?.pagination?.total || 0}\n`;
+      message += `🔍 BÚSQUEDA POR DOCUMENTO: ${documentNumber}\n`;
+      message += `📊 STATUS: ${response.status} ${response.statusText}\n`;
+      message += `👥 USUARIOS ENCONTRADOS: ${apiResponseData.data?.users?.length || 0}\n`;
+      message += `📈 TOTAL EN BASE DE DATOS: ${apiResponseData.meta?.pagination?.total || 0}\n\n`;
+      
       if (apiResponseData.data?.users?.length > 0) {
-        message += 'Usuarios:\n';
+        message += '👤 DETALLES DE USUARIOS:\n';
         apiResponseData.data.users.forEach((user, index) => {
-          message += `  ${index + 1}. ${user.name || 'N/A'} (${user.email || 'N/A'})\n`;
+          const fullName = `${user.userName?.firstName || ''} ${user.userName?.lastName1 || ''} ${user.userName?.lastName2 || ''}`.trim();
+          message += `\n${index + 1}. 📋 USUARIO:\n`;
+          message += `   • Nombre: ${fullName || 'N/A'}\n`;
+          message += `   • Email: ${user.email?.emailId || 'N/A'}\n`;
+          message += `   • Documento: ${user.document?.id || 'N/A'} (${user.document?.type || 'N/A'})\n`;
+          message += `   • Teléfono: ${user.primaryPhone?.number || 'N/A'}\n`;
+          message += `   • País: ${user.document?.country || 'N/A'}\n`;
+          message += `   • Tipo Usuario: ${user.userType || 'N/A'}\n`;
+          message += `   • Estado: ${user.iamUserId ? 'ACTIVO' : 'PENDIENTE'}\n`;
         });
+      } else {
+        message += '❌ No se encontraron usuarios con ese número de documento.\n';
       }
       
       message += '\n📦 SESSION STORAGE (LOCAL):\n';
@@ -111,22 +123,41 @@ function App() {
   return (
     <div style={styles.container}>
       <header style={styles.header}>
-        <h1 style={styles.title}>Inspector API + Storage</h1>
-        <p style={styles.subtitle}>Consulta API de Falabella y visualiza datos de almacenamiento local</p>
+        <h1 style={styles.title}>Buscador de Usuarios Falabella</h1>
+        <p style={styles.subtitle}>Busca usuarios por documento y visualiza datos de almacenamiento</p>
       </header>
       
       <main style={styles.main}>
+        <div style={styles.searchContainer}>
+          <label style={styles.label}>
+            📄 Número de Documento:
+          </label>
+          <input
+            type="text"
+            value={documentNumber}
+            onChange={(e) => setDocumentNumber(e.target.value)}
+            onKeyPress={(e) => {
+              if (e.key === 'Enter' && !loading && documentNumber.trim()) {
+                handleButtonClick();
+              }
+            }}
+            placeholder="Ingresa el número de documento (presiona Enter para buscar)"
+            style={styles.input}
+            disabled={loading}
+          />
+        </div>
+        
         <div style={styles.buttonContainer}>
           <button 
             onClick={handleButtonClick}
-            disabled={loading}
+            disabled={loading || !documentNumber.trim()}
             style={{
               ...styles.button,
-              backgroundColor: loading ? '#6c757d' : '#007bff',
-              cursor: loading ? 'not-allowed' : 'pointer'
+              backgroundColor: loading ? '#6c757d' : (!documentNumber.trim() ? '#dc3545' : '#007bff'),
+              cursor: (loading || !documentNumber.trim()) ? 'not-allowed' : 'pointer'
             }}
           >
-            {loading ? '🔄 Consultando API...' : '🔍 Consultar API + Storage'}
+            {loading ? '🔄 Consultando API...' : '🔍 Buscar Usuario + Storage'}
           </button>
         </div>
         
@@ -167,6 +198,30 @@ const styles = {
     padding: '30px',
     borderRadius: '10px',
     boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+  },
+  searchContainer: {
+    marginBottom: '25px',
+    padding: '20px',
+    backgroundColor: '#f8f9fa',
+    borderRadius: '8px',
+    border: '1px solid #dee2e6',
+  },
+  label: {
+    display: 'block',
+    marginBottom: '8px',
+    fontSize: '16px',
+    fontWeight: 'bold',
+    color: '#495057',
+  },
+  input: {
+    width: '100%',
+    padding: '12px 16px',
+    fontSize: '16px',
+    border: '2px solid #ced4da',
+    borderRadius: '6px',
+    outline: 'none',
+    transition: 'border-color 0.3s',
+    boxSizing: 'border-box',
   },
   buttonContainer: {
     display: 'flex',

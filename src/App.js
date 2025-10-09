@@ -9,8 +9,7 @@ function App() {
   // Configuración de tenants extraída de REACT_APP_TENANTS
   const tenants = [
     { "label": "Falabella Chile", "value": "f6adf6a4-7d13-4485-87dd-f78d5997543c" },
-    { "label": "Falabella Colombia", "value": "b0ea9675-3486-4b11-868e-0d383856ed3f" },
-    { "label": "Falabella Argentina", "value": "9c8ccdc7-33e6-452e-baf2-3c911bbf0661" }
+    { "label": "Falabella Colombia", "value": "b0ea9675-3486-4b11-868e-0d383856ed3f" }
   ];
   const handleButtonClick = async () => {
     setLoading(true);

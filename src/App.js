@@ -12,6 +12,7 @@ function App() {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
+          'X-Tenant-Id': 'b0ea9675-3486-4b11-868e-0d383856ed3f',
           'Accept': '*/*',
           'Accept-Language': 'es-ES,es;q=0.9'
         },

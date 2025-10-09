@@ -1,85 +1,183 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
 function App() {
-  const handleButtonClick = () => {
-    // Obtener Session Storage
-    const sessionStorageData = {};
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const key = sessionStorage.key(i);
-      sessionStorageData[key] = sessionStorage.getItem(key);
-    }
+  const [apiData, setApiData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [authToken, setAuthToken] = useState(null);
 
-    // Obtener Local Storage
-    const localStorageData = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      localStorageData[key] = localStorage.getItem(key);
-    }
-
-    // Obtener Cookies
-    const cookies = {};
-    if (document.cookie) {
-      document.cookie.split(';').forEach(cookie => {
-        const [name, value] = cookie.trim().split('=');
-        cookies[name] = value;
-      });
-    }
-
-    // Crear mensaje con toda la información
-    let message = '=== INFORMACIÓN DE ALMACENAMIENTO ===\n\n';
+  // Escuchar mensajes del parent para recibir el token
+  useEffect(() => {
+    const handleMessage = (event) => {
+      // Validar origen por seguridad
+      if (event.origin !== 'https://admin.falabella.services') {
+        console.warn('Mensaje de origen no autorizado:', event.origin);
+        return;
+      }
+      
+      if (event.data.type === 'AUTH_TOKEN') {
+        setAuthToken(event.data.token);
+        console.log('Token recibido del parent');
+      }
+    };
     
-    message += '📦 SESSION STORAGE:\n';
-    if (Object.keys(sessionStorageData).length === 0) {
-      message += '  (Vacío)\n';
-    } else {
-      Object.entries(sessionStorageData).forEach(([key, value]) => {
-        message += `  ${key}: ${value}\n`;
-      });
-    }
+    window.addEventListener('message', handleMessage);
     
-    message += '\n💾 LOCAL STORAGE:\n';
-    if (Object.keys(localStorageData).length === 0) {
-      message += '  (Vacío)\n';
-    } else {
-      Object.entries(localStorageData).forEach(([key, value]) => {
-        message += `  ${key}: ${value}\n`;
-      });
-    }
+    // Solicitar token al parent cuando se carga el componente
+    window.parent.postMessage({
+      type: 'REQUEST_AUTH_TOKEN'
+    }, 'https://admin.falabella.services');
     
-    message += '\n🍪 COOKIES:\n';
-    if (Object.keys(cookies).length === 0) {
-      message += '  (Vacío)\n';
-    } else {
-      Object.entries(cookies).forEach(([key, value]) => {
-        message += `  ${key}: ${value}\n`;
-      });
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+  const handleButtonClick = async () => {
+    // Validar que tenemos el token antes de hacer la petición
+    if (!authToken) {
+      alert('❌ No se ha recibido el token de autenticación.\n\nAsegúrate de que la app principal esté enviando el token via PostMessage.');
+      console.error('Token no disponible. Solicitando al parent...');
+      
+      // Intentar solicitar el token nuevamente
+      window.parent.postMessage({
+        type: 'REQUEST_AUTH_TOKEN'
+      }, 'https://admin.falabella.services');
+      
+      return;
     }
 
-    // Mostrar en alerta
-    alert(message);
+    setLoading(true);
+    
+    try {
+      // 1. Hacer petición a la API de Falabella usando el token dinámico
+      const response = await fetch('https://www.falabella.services/user/v1/users?limit=10&page=1&documentNumber=1234888490', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${authToken}`, // ✅ Token dinámico
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': 'b0ea9675-3486-4b11-868e-0d383856ed3f',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+          'Accept': '*/*',
+          'Accept-Language': 'es-ES,es;q=0.9'
+        },
+        credentials: 'include', // Importante para CORS con credentials
+        mode: 'cors' // Explícitamente habilitar CORS
+      });
 
-    // También imprimir en consola
-    console.log('=== INFORMACIÓN DE ALMACENAMIENTO ===');
-    console.log('Session Storage:', sessionStorageData);
-    console.log('Local Storage:', localStorageData);
-    console.log('Cookies:', cookies);
+      const apiResponseData = await response.json();
+      setApiData(apiResponseData);
+
+      // 2. Obtener Session Storage local
+      const sessionStorageData = {};
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const key = sessionStorage.key(i);
+        sessionStorageData[key] = sessionStorage.getItem(key);
+      }
+
+      // 3. Obtener Local Storage local
+      const localStorageData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        localStorageData[key] = localStorage.getItem(key);
+      }
+
+      // 4. Obtener Cookies locales
+      const cookies = {};
+      if (document.cookie) {
+        document.cookie.split(';').forEach(cookie => {
+          const [name, value] = cookie.trim().split('=');
+          cookies[name] = value;
+        });
+      }
+
+      // 5. Crear mensaje con toda la información
+      let message = '=== INFORMACIÓN COMPLETA ===\n\n';
+      
+      // API Data
+      message += '🌐 DATOS DE API FALABELLA:\n';
+      message += `Status: ${response.status} ${response.statusText}\n`;
+      message += `Users encontrados: ${apiResponseData.data?.users?.length || 0}\n`;
+      message += `Total en DB: ${apiResponseData.meta?.pagination?.total || 0}\n`;
+      if (apiResponseData.data?.users?.length > 0) {
+        message += 'Usuarios:\n';
+        apiResponseData.data.users.forEach((user, index) => {
+          message += `  ${index + 1}. ${user.name || 'N/A'} (${user.email || 'N/A'})\n`;
+        });
+      }
+      
+      message += '\n📦 SESSION STORAGE (LOCAL):\n';
+      if (Object.keys(sessionStorageData).length === 0) {
+        message += '  (Vacío)\n';
+      } else {
+        Object.entries(sessionStorageData).forEach(([key, value]) => {
+          message += `  ${key}: ${value}\n`;
+        });
+      }
+      
+      message += '\n💾 LOCAL STORAGE (LOCAL):\n';
+      if (Object.keys(localStorageData).length === 0) {
+        message += '  (Vacío)\n';
+      } else {
+        Object.entries(localStorageData).forEach(([key, value]) => {
+          message += `  ${key}: ${value}\n`;
+        });
+      }
+      
+      message += '\n🍪 COOKIES (LOCAL):\n';
+      if (Object.keys(cookies).length === 0) {
+        message += '  (Vacío)\n';
+      } else {
+        Object.entries(cookies).forEach(([key, value]) => {
+          message += `  ${key}: ${value}\n`;
+        });
+      }
+
+      // Mostrar en alerta
+      alert(message);
+
+      // También imprimir en consola
+      console.log('=== INFORMACIÓN COMPLETA ===');
+      console.log('API Response:', apiResponseData);
+      console.log('Response Status:', response.status);
+      console.log('Response Headers:', [...response.headers.entries()]);
+      console.log('Session Storage:', sessionStorageData);
+      console.log('Local Storage:', localStorageData);
+      console.log('Cookies:', cookies);
+
+    } catch (error) {
+      console.error('Error al hacer la petición:', error);
+      alert(`❌ Error al conectar con la API:\n${error.message}\n\nRevisa la consola para más detalles.`);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div style={styles.container}>
       <header style={styles.header}>
-        <h1 style={styles.title}>Inspector de Almacenamiento Web</h1>
-        <p style={styles.subtitle}>Visualiza Session Storage, Local Storage y Cookies del navegador</p>
+        <h1 style={styles.title}>Inspector API + Storage</h1>
+        <p style={styles.subtitle}>Consulta API de Falabella y visualiza datos de almacenamiento local</p>
       </header>
       
       <main style={styles.main}>
         <div style={styles.buttonContainer}>
           <button 
             onClick={handleButtonClick}
-            style={styles.button}
+            disabled={loading || !authToken}
+            style={{
+              ...styles.button,
+              backgroundColor: loading ? '#6c757d' : (!authToken ? '#dc3545' : '#007bff'),
+              cursor: (loading || !authToken) ? 'not-allowed' : 'pointer'
+            }}
           >
-            Mostrar Información de Almacenamiento
+            {loading ? '🔄 Consultando API...' : 
+             !authToken ? '⚠️ Esperando Token...' : 
+             '🔍 Consultar API + Storage'}
           </button>
+          
+          {/* Indicador de estado del token */}
+          <div style={styles.tokenStatus}>
+            {authToken ? 
+              '✅ Token recibido' : 
+              '⏳ Solicitando token al parent...'}
+          </div>
         </div>
         
       </main>
@@ -143,6 +241,16 @@ const styles = {
     padding: '20px',
     borderRadius: '5px',
     borderLeft: '4px solid #007bff',
+  },
+  tokenStatus: {
+    marginTop: '10px',
+    padding: '8px 12px',
+    borderRadius: '4px',
+    fontSize: '14px',
+    textAlign: 'center',
+    backgroundColor: '#f8f9fa',
+    border: '1px solid #dee2e6',
+    color: '#495057',
   },
 };
 

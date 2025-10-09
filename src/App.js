@@ -1,64 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 function App() {
   const [apiData, setApiData] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [authToken, setAuthToken] = useState(null);
-
-  // Escuchar mensajes del parent para recibir el token
-  useEffect(() => {
-    const handleMessage = (event) => {
-      // Validar origen por seguridad
-      if (event.origin !== 'https://admin.falabella.services') {
-        console.warn('Mensaje de origen no autorizado:', event.origin);
-        return;
-      }
-      
-      if (event.data.type === 'AUTH_TOKEN') {
-        setAuthToken(event.data.token);
-        console.log('Token recibido del parent');
-      }
-    };
-    
-    window.addEventListener('message', handleMessage);
-    
-    // Solicitar token al parent cuando se carga el componente
-    window.parent.postMessage({
-      type: 'REQUEST_AUTH_TOKEN'
-    }, 'https://admin.falabella.services');
-    
-    return () => window.removeEventListener('message', handleMessage);
-  }, []);
   const handleButtonClick = async () => {
-    // Validar que tenemos el token antes de hacer la petición
-    if (!authToken) {
-      alert('❌ No se ha recibido el token de autenticación.\n\nAsegúrate de que la app principal esté enviando el token via PostMessage.');
-      console.error('Token no disponible. Solicitando al parent...');
-      
-      // Intentar solicitar el token nuevamente
-      window.parent.postMessage({
-        type: 'REQUEST_AUTH_TOKEN'
-      }, 'https://admin.falabella.services');
-      
-      return;
-    }
-
     setLoading(true);
     
     try {
-      // 1. Hacer petición a la API de Falabella usando el token dinámico
+      // 1. Hacer petición a la API de Falabella usando credentials automáticas
       const response = await fetch('https://www.falabella.services/user/v1/users?limit=10&page=1&documentNumber=1234888490', {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${authToken}`, // ✅ Token dinámico
           'Content-Type': 'application/json',
-          'X-Tenant-Id': 'b0ea9675-3486-4b11-868e-0d383856ed3f',
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
           'Accept': '*/*',
           'Accept-Language': 'es-ES,es;q=0.9'
         },
-        credentials: 'include', // Importante para CORS con credentials
-        mode: 'cors' // Explícitamente habilitar CORS
+        credentials: 'include', // Usa cookies/auth del navegador automáticamente
+        mode: 'cors'
       });
 
       const apiResponseData = await response.json();
@@ -160,24 +118,15 @@ function App() {
         <div style={styles.buttonContainer}>
           <button 
             onClick={handleButtonClick}
-            disabled={loading || !authToken}
+            disabled={loading}
             style={{
               ...styles.button,
-              backgroundColor: loading ? '#6c757d' : (!authToken ? '#dc3545' : '#007bff'),
-              cursor: (loading || !authToken) ? 'not-allowed' : 'pointer'
+              backgroundColor: loading ? '#6c757d' : '#007bff',
+              cursor: loading ? 'not-allowed' : 'pointer'
             }}
           >
-            {loading ? '🔄 Consultando API...' : 
-             !authToken ? '⚠️ Esperando Token...' : 
-             '🔍 Consultar API + Storage'}
+            {loading ? '🔄 Consultando API...' : '🔍 Consultar API + Storage'}
           </button>
-          
-          {/* Indicador de estado del token */}
-          <div style={styles.tokenStatus}>
-            {authToken ? 
-              '✅ Token recibido' : 
-              '⏳ Solicitando token al parent...'}
-          </div>
         </div>
         
       </main>

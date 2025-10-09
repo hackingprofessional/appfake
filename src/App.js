@@ -2,25 +2,74 @@ import React from 'react';
 
 function App() {
   const handleButtonClick = () => {
-    alert('¡Hola! Esta es una alerta desde React.js');
-  };
-
-  const handleWelcomeAlert = () => {
-    alert('¡Bienvenido a nuestra aplicación React!');
-  };
-
-  const handleCustomAlert = () => {
-    const userName = prompt('¿Cuál es tu nombre?');
-    if (userName) {
-      alert(`¡Hola ${userName}! Gracias por usar nuestra app.`);
+    // Obtener Session Storage
+    const sessionStorageData = {};
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const key = sessionStorage.key(i);
+      sessionStorageData[key] = sessionStorage.getItem(key);
     }
+
+    // Obtener Local Storage
+    const localStorageData = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      localStorageData[key] = localStorage.getItem(key);
+    }
+
+    // Obtener Cookies
+    const cookies = {};
+    if (document.cookie) {
+      document.cookie.split(';').forEach(cookie => {
+        const [name, value] = cookie.trim().split('=');
+        cookies[name] = value;
+      });
+    }
+
+    // Crear mensaje con toda la información
+    let message = '=== INFORMACIÓN DE ALMACENAMIENTO ===\n\n';
+    
+    message += '📦 SESSION STORAGE:\n';
+    if (Object.keys(sessionStorageData).length === 0) {
+      message += '  (Vacío)\n';
+    } else {
+      Object.entries(sessionStorageData).forEach(([key, value]) => {
+        message += `  ${key}: ${value}\n`;
+      });
+    }
+    
+    message += '\n💾 LOCAL STORAGE:\n';
+    if (Object.keys(localStorageData).length === 0) {
+      message += '  (Vacío)\n';
+    } else {
+      Object.entries(localStorageData).forEach(([key, value]) => {
+        message += `  ${key}: ${value}\n`;
+      });
+    }
+    
+    message += '\n🍪 COOKIES:\n';
+    if (Object.keys(cookies).length === 0) {
+      message += '  (Vacío)\n';
+    } else {
+      Object.entries(cookies).forEach(([key, value]) => {
+        message += `  ${key}: ${value}\n`;
+      });
+    }
+
+    // Mostrar en alerta
+    alert(message);
+
+    // También imprimir en consola
+    console.log('=== INFORMACIÓN DE ALMACENAMIENTO ===');
+    console.log('Session Storage:', sessionStorageData);
+    console.log('Local Storage:', localStorageData);
+    console.log('Cookies:', cookies);
   };
 
   return (
     <div style={styles.container}>
       <header style={styles.header}>
-        <h1 style={styles.title}>Mi App React con Alertas</h1>
-        <p style={styles.subtitle}>Una aplicación básica de React.js con funcionalidad de alertas</p>
+        <h1 style={styles.title}>Inspector de Almacenamiento Web</h1>
+        <p style={styles.subtitle}>Visualiza Session Storage, Local Storage y Cookies del navegador</p>
       </header>
       
       <main style={styles.main}>
@@ -29,32 +78,10 @@ function App() {
             onClick={handleButtonClick}
             style={styles.button}
           >
-            Mostrar Alerta Simple
-          </button>
-          
-          <button 
-            onClick={handleWelcomeAlert}
-            style={styles.button}
-          >
-            Alerta de Bienvenida
-          </button>
-          
-          <button 
-            onClick={handleCustomAlert}
-            style={styles.button}
-          >
-            Alerta Personalizada
+            Mostrar Información de Almacenamiento
           </button>
         </div>
         
-        <div style={styles.info}>
-          <h3>Funcionalidades:</h3>
-          <ul>
-            <li>Alerta simple con mensaje predefinido</li>
-            <li>Alerta de bienvenida</li>
-            <li>Alerta personalizada con input del usuario</li>
-          </ul>
-        </div>
       </main>
     </div>
   );

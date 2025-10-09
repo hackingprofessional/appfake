@@ -4,6 +4,14 @@ function App() {
   const [apiData, setApiData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [documentNumber, setDocumentNumber] = useState('1234888490');
+  const [selectedTenant, setSelectedTenant] = useState('b0ea9675-3486-4b11-868e-0d383856ed3f');
+
+  // Configuración de tenants extraída de REACT_APP_TENANTS
+  const tenants = [
+    { "label": "Falabella Chile", "value": "f6adf6a4-7d13-4485-87dd-f78d5997543c" },
+    { "label": "Falabella Colombia", "value": "b0ea9675-3486-4b11-868e-0d383856ed3f" },
+    { "label": "Falabella Argentina", "value": "9c8ccdc7-33e6-452e-baf2-3c911bbf0661" }
+  ];
   const handleButtonClick = async () => {
     setLoading(true);
     
@@ -13,7 +21,7 @@ function App() {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
-          'X-Tenant-Id': 'b0ea9675-3486-4b11-868e-0d383856ed3f',
+          'X-Tenant-Id': selectedTenant,
           'Accept': '*/*',
           'Accept-Language': 'es-ES,es;q=0.9'
         },
@@ -48,9 +56,11 @@ function App() {
       }
 
       // 5. Crear mensaje con toda la información
+      const selectedTenantLabel = tenants.find(t => t.value === selectedTenant)?.label || 'Desconocido';
       let message = '=== BÚSQUEDA DE USUARIOS FALABELLA ===\n\n';
       
       // API Data
+      message += `🏢 TENANT: ${selectedTenantLabel}\n`;
       message += `🔍 BÚSQUEDA POR DOCUMENTO: ${documentNumber}\n`;
       message += `📊 STATUS: ${response.status} ${response.statusText}\n`;
       message += `👥 USUARIOS ENCONTRADOS: ${apiResponseData.data?.users?.length || 0}\n`;
@@ -129,22 +139,51 @@ function App() {
       
       <main style={styles.main}>
         <div style={styles.searchContainer}>
-          <label style={styles.label}>
-            📄 Número de Documento:
-          </label>
-          <input
-            type="text"
-            value={documentNumber}
-            onChange={(e) => setDocumentNumber(e.target.value)}
-            onKeyPress={(e) => {
-              if (e.key === 'Enter' && !loading && documentNumber.trim()) {
-                handleButtonClick();
-              }
-            }}
-            placeholder="Ingresa el número de documento (presiona Enter para buscar)"
-            style={styles.input}
-            disabled={loading}
-          />
+          <div style={styles.formRow}>
+            <div style={styles.formGroup}>
+              <label style={styles.label}>
+                🏢 Tenant:
+              </label>
+              <select
+                value={selectedTenant}
+                onChange={(e) => setSelectedTenant(e.target.value)}
+                style={styles.select}
+                disabled={loading}
+              >
+                {tenants.map((tenant) => (
+                  <option key={tenant.value} value={tenant.value}>
+                    {tenant.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            
+            <div style={styles.formGroup}>
+              <label style={styles.label}>
+                📄 Número de Documento:
+              </label>
+              <input
+                type="text"
+                value={documentNumber}
+                onChange={(e) => setDocumentNumber(e.target.value)}
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter' && !loading && documentNumber.trim()) {
+                    handleButtonClick();
+                  }
+                }}
+                placeholder="Ingresa el número de documento"
+                style={styles.input}
+                disabled={loading}
+              />
+            </div>
+          </div>
+          
+          {/* Indicador del Tenant ID */}
+          <div style={styles.tenantInfo}>
+            <small style={styles.tenantId}>
+              🆔 Tenant ID: <code>{selectedTenant}</code>
+            </small>
+          </div>
         </div>
         
         <div style={styles.buttonContainer}>
@@ -206,6 +245,18 @@ const styles = {
     borderRadius: '8px',
     border: '1px solid #dee2e6',
   },
+  formRow: {
+    display: 'flex',
+    gap: '20px',
+    alignItems: 'flex-end',
+    '@media (max-width: 768px)': {
+      flexDirection: 'column',
+      alignItems: 'stretch',
+    },
+  },
+  formGroup: {
+    flex: 1,
+  },
   label: {
     display: 'block',
     marginBottom: '8px',
@@ -222,6 +273,29 @@ const styles = {
     outline: 'none',
     transition: 'border-color 0.3s',
     boxSizing: 'border-box',
+  },
+  select: {
+    width: '100%',
+    padding: '12px 16px',
+    fontSize: '16px',
+    border: '2px solid #ced4da',
+    borderRadius: '6px',
+    outline: 'none',
+    transition: 'border-color 0.3s',
+    boxSizing: 'border-box',
+    backgroundColor: 'white',
+    cursor: 'pointer',
+  },
+  tenantInfo: {
+    marginTop: '15px',
+    padding: '10px',
+    backgroundColor: '#e9ecef',
+    borderRadius: '4px',
+    textAlign: 'center',
+  },
+  tenantId: {
+    color: '#6c757d',
+    fontSize: '14px',
   },
   buttonContainer: {
     display: 'flex',

@@ -69,15 +69,7 @@ export const useApiServices = () => {
         method: 'GET',
         headers: {
           'Accept': 'application/json, text/plain, */*',
-          'Accept-Language': 'es-ES,es;q=0.9',
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
-          'Sec-Ch-Ua': '"Chromium";v="142", "Google Chrome";v="142", "Not_A Brand";v="99"',
-          'Sec-Ch-Ua-Mobile': '?0',
-          'Sec-Ch-Ua-Platform': '"Windows"',
-          'Sec-Fetch-Site': 'cross-site',
-          'Sec-Fetch-Mode': 'cors',
-          'Sec-Fetch-Dest': 'empty',
-          'Priority': 'u=1, i'
+          'Accept-Language': 'es-ES,es;q=0.9'
         },
         credentials: 'include',
         mode: 'cors'

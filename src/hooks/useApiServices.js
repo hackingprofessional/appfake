@@ -11,6 +11,9 @@ export const useApiServices = () => {
   
   // Commerce Config service state
   const [commerceTenant, setCommerceTenant] = useState('f6adf6a4-7d13-4485-87dd-f78d5997543c');
+  
+  // Bank Accounts service state
+  const [userUid, setUserUid] = useState('6f81b550-bc93-11ee-8ce5-1d47617044ff');
 
   // Tenants configuration
   const tenants = [
@@ -97,6 +100,46 @@ export const useApiServices = () => {
     }
   };
 
+  // Bank Accounts Search Function
+  const handleBankAccountsSearch = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const response = await fetch(`https://www.falabella.services/user/v1/users/${userUid}/bank-accounts`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': selectedTenant,
+          'Accept': '*/*',
+          'Accept-Language': 'es-ES,es;q=0.9'
+        },
+        credentials: 'include',
+        mode: 'cors'
+      });
+
+      const responseData = await response.json();
+      
+      setApiData({
+        service: 'bankAccounts',
+        response: responseData,
+        status: response.status,
+        statusText: response.statusText,
+        tenant: tenants.find(t => t.value === selectedTenant)?.label || 'Desconocido',
+        userUid,
+        endpoint: 'user/bank-accounts'
+      });
+
+      console.log('=== BANK ACCOUNTS API RESPONSE ===', responseData);
+
+    } catch (error) {
+      console.error('Error en Bank Accounts API:', error);
+      setError(`Error al conectar con Bank Accounts API: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     // State
     apiData,
@@ -108,11 +151,14 @@ export const useApiServices = () => {
     setSelectedTenant,
     commerceTenant,
     setCommerceTenant,
+    userUid,
+    setUserUid,
     tenants,
     
     // Functions
     handleUsersSearch,
     handleCommerceSearch,
+    handleBankAccountsSearch,
     setError
   };
 };

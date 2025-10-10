@@ -31,6 +31,12 @@ const ResultsPanel = ({ apiData }) => {
                 <span className="info-value">{apiData.documentNumber}</span>
               </div>
             )}
+            {apiData.userUid && (
+              <div className="info-item">
+                <span className="info-label">User UID:</span>
+                <span className="info-value">{apiData.userUid}</span>
+              </div>
+            )}
             {apiData.timestamp && (
               <div className="info-item">
                 <span className="info-label">Timestamp:</span>

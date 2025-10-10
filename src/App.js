@@ -3,6 +3,7 @@ import './cyberpunk.css';
 import ServiceSelector from './components/ServiceSelector';
 import UsersService from './components/UsersService';
 import CommerceService from './components/CommerceService';
+import BankAccountsService from './components/BankAccountsService';
 import ResultsPanel from './components/ResultsPanel';
 import { useApiServices } from './hooks/useApiServices';
 
@@ -26,9 +27,12 @@ function App() {
     setSelectedTenant,
     commerceTenant,
     setCommerceTenant,
+    userUid,
+    setUserUid,
     tenants,
     handleUsersSearch,
     handleCommerceSearch,
+    handleBankAccountsSearch,
     setError
   } = useApiServices();
 
@@ -171,6 +175,18 @@ function App() {
             setCommerceTenant={setCommerceTenant}
             tenants={tenants}
             handleCommerceSearch={handleCommerceSearch}
+          />
+        )}
+
+        {currentService === 'bankAccounts' && (
+          <BankAccountsService
+            loading={loading}
+            userUid={userUid}
+            setUserUid={setUserUid}
+            selectedTenant={selectedTenant}
+            setSelectedTenant={setSelectedTenant}
+            tenants={tenants}
+            handleBankAccountsSearch={handleBankAccountsSearch}
           />
         )}
 

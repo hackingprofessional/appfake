@@ -19,6 +19,13 @@ const ServiceSelector = ({ currentService, setCurrentService, loading }) => {
         >
           🛒 COMMERCE CONFIG
         </button>
+        <button 
+          className={`service-button ${currentService === 'bankAccounts' ? 'active' : ''}`}
+          onClick={() => setCurrentService('bankAccounts')}
+          disabled={loading}
+        >
+          🏦 BANK ACCOUNTS
+        </button>
       </div>
     </div>
   );

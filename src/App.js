@@ -8,7 +8,7 @@ function App() {
   const [loginLoading, setLoginLoading] = useState(false);
   
   // Application state
-  const [currentService, setCurrentService] = useState('users'); // 'users' or 'audit'
+  const [currentService, setCurrentService] = useState('users'); // 'users', 'audit', or 'commerce'
   const [apiData, setApiData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -19,6 +19,9 @@ function App() {
   
   // Audit service state
   const [auditTenant, setAuditTenant] = useState('f6adf6a4-7d13-4485-87dd-f78d5997543c');
+  
+  // Commerce Config service state
+  const [commerceTenant, setCommerceTenant] = useState('f6adf6a4-7d13-4485-87dd-f78d5997543c');
 
   // Configuración de tenants extraída de REACT_APP_TENANTS
   const tenants = [
@@ -145,6 +148,53 @@ function App() {
     }
   };
 
+  // Commerce Config Search Function
+  const handleCommerceSearch = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const timestamp = Date.now();
+      const response = await fetch(`https://commerce-production.falabella.com/s/commerce-config/v1/${commerceTenant}/event-configurations?timestamp=${timestamp}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json, text/plain, */*',
+          'Accept-Language': 'es-ES,es;q=0.9',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',
+          'Sec-Ch-Ua': '"Chromium";v="142", "Google Chrome";v="142", "Not_A Brand";v="99"',
+          'Sec-Ch-Ua-Mobile': '?0',
+          'Sec-Ch-Ua-Platform': '"Windows"',
+          'Sec-Fetch-Site': 'cross-site',
+          'Sec-Fetch-Mode': 'cors',
+          'Sec-Fetch-Dest': 'empty',
+          'Priority': 'u=1, i'
+        },
+        credentials: 'include',
+        mode: 'cors'
+      });
+
+      const responseData = await response.json();
+      
+      setApiData({
+        service: 'commerce',
+        response: responseData,
+        status: response.status,
+        statusText: response.statusText,
+        tenant: tenants.find(t => t.value === commerceTenant)?.label || 'Desconocido',
+        endpoint: 'commerce-config/event-configurations',
+        timestamp
+      });
+
+      console.log('=== COMMERCE CONFIG API RESPONSE ===', responseData);
+
+    } catch (error) {
+      console.error('Error en Commerce Config API:', error);
+      setError(`Error al conectar con Commerce Config API: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Render login form if not authenticated
   if (!isAuthenticated) {
     return (
@@ -239,6 +289,13 @@ function App() {
               disabled={loading}
             >
               📋 AUDIT SERVICE
+            </button>
+            <button 
+              className={`service-button ${currentService === 'commerce' ? 'active' : ''}`}
+              onClick={() => setCurrentService('commerce')}
+              disabled={loading}
+            >
+              🛒 COMMERCE CONFIG
             </button>
           </div>
         </div>
@@ -356,6 +413,59 @@ function App() {
           </div>
         )}
 
+        {/* Commerce Config Service Panel */}
+        {currentService === 'commerce' && (
+          <div className="search-panel glass neon-border">
+            <h2 className="search-title neon-glow">🛒 COMMERCE CONFIG - EVENT CONFIGURATIONS</h2>
+            
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">🏢 COMMERCE TENANT:</label>
+                <select
+                  value={commerceTenant}
+                  onChange={(e) => setCommerceTenant(e.target.value)}
+                  className="select-input"
+                  disabled={loading}
+                >
+                  {tenants.map((tenant) => (
+                    <option key={tenant.value} value={tenant.value}>
+                      {tenant.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            
+            <div className="tenant-info">
+              <small className="tenant-id">
+                🆔 TENANT ID: <code>{commerceTenant}</code>
+              </small>
+              <div className="api-info">
+                <p>📡 <strong>Host:</strong> commerce-production.falabella.com</p>
+                <p>🔗 <strong>Endpoint:</strong> /s/commerce-config/v1/{tenant}/event-configurations</p>
+                <p>⏰ <strong>Timestamp:</strong> Auto-generado</p>
+              </div>
+            </div>
+            
+            <div className="button-container">
+              <button 
+                onClick={handleCommerceSearch}
+                disabled={loading}
+                className="search-button"
+              >
+                {loading ? (
+                  <>
+                    <span className="loading"></span>
+                    INFILTRANDO COMMERCE API...
+                  </>
+                ) : (
+                  '🔍 OBTENER CONFIGURACIONES'
+                )}
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Error Display */}
         {error && (
           <div className="error-panel glass">
@@ -391,6 +501,18 @@ function App() {
                     <div className="info-item">
                       <span className="info-label">Documento:</span>
                       <span className="info-value">{apiData.documentNumber}</span>
+                    </div>
+                  )}
+                  {apiData.timestamp && (
+                    <div className="info-item">
+                      <span className="info-label">Timestamp:</span>
+                      <span className="info-value">{apiData.timestamp}</span>
+                    </div>
+                  )}
+                  {apiData.endpoint && (
+                    <div className="info-item">
+                      <span className="info-label">Endpoint:</span>
+                      <span className="info-value">{apiData.endpoint}</span>
                     </div>
                   )}
                 </div>

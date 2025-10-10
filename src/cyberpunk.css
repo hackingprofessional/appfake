@@ -460,57 +460,7 @@ body {
   
   .logout-button {
     position: static;
-    margin-bottom: 20px;
-    width: 100%;
   }
-}
-
-/* Service Selector Styles */
-.service-selector {
-  margin-bottom: 30px;
-  padding: 25px;
-  text-align: center;
-}
-
-.service-buttons {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-.service-button {
-  padding: 15px 30px;
-  background: rgba(0, 0, 0, 0.7);
-  border: 2px solid var(--neon-purple);
-  border-radius: 8px;
-  color: var(--neon-cyan);
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-family: 'Orbitron', monospace;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-width: 200px;
-}
-
-.service-button:hover {
-  border-color: var(--neon-cyan);
-  box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
-  transform: translateY(-2px);
-}
-
-.service-button.active {
-  background: linear-gradient(45deg, var(--neon-cyan), var(--neon-green));
-  color: var(--dark-bg);
-  border-color: var(--neon-green);
-  box-shadow: 0 0 20px rgba(0, 255, 65, 0.6);
-}
-
-.service-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
 }
 
 @media (max-width: 768px) {
@@ -769,4 +719,23 @@ body {
 ::-moz-selection {
   background: var(--neon-cyan);
   color: var(--dark-bg);
+}
+
+/* API Info styling for Commerce Config */
+.api-info {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: rgba(0, 255, 255, 0.05);
+  border: 1px solid rgba(0, 255, 255, 0.2);
+  border-radius: 5px;
+}
+
+.api-info p {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.api-info strong {
+  color: var(--neon-green);
 }

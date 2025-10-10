@@ -80,39 +80,14 @@ function App() {
 
       const apiResponseData = await response.json();
       
-      // Get storage data
-      const sessionStorageData = {};
-      for (let i = 0; i < sessionStorage.length; i++) {
-        const key = sessionStorage.key(i);
-        sessionStorageData[key] = sessionStorage.getItem(key);
-      }
-
-      const localStorageData = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        localStorageData[key] = localStorage.getItem(key);
-      }
-
-      const cookies = {};
-      if (document.cookie) {
-        document.cookie.split(';').forEach(cookie => {
-          const [name, value] = cookie.trim().split('=');
-          cookies[name] = value;
-        });
-      }
-
-      // Set comprehensive data for display
+      // Set data for display
       setApiData({
         service: 'users',
         response: apiResponseData,
         status: response.status,
         statusText: response.statusText,
-        headers: [...response.headers.entries()],
         tenant: tenants.find(t => t.value === selectedTenant)?.label || 'Desconocido',
-        documentNumber,
-        sessionStorage: sessionStorageData,
-        localStorage: localStorageData,
-        cookies
+        documentNumber
       });
 
       console.log('=== USERS API RESPONSE ===', apiResponseData);
@@ -137,8 +112,7 @@ function App() {
           'Content-Type': 'application/json',
           'Accept': '*/*',
           'Accept-Language': 'es-ES,es;q=0.9',
-          'Origin': 'https://seller-settlement-audit-ui.web.app',
-          'Referer': 'https://seller-settlement-audit-ui.web.app/'
+          'Origin': 'https://falabellaapp.netlify.app/'
         },
         credentials: 'include',
         mode: 'cors',
@@ -157,7 +131,6 @@ function App() {
         response: responseData,
         status: response.status,
         statusText: response.statusText,
-        headers: [...response.headers.entries()],
         tenant: auditTenant,
         endpoint: 'audit/traces/search'
       });
@@ -427,55 +400,6 @@ function App() {
                 <h3 className="section-title">🔍 DATOS DE RESPUESTA</h3>
                 <div className="json-display">
                   <pre>{JSON.stringify(apiData.response, null, 2)}</pre>
-                </div>
-              </div>
-
-              {apiData.service === 'users' && (
-                <>
-                  <div className="result-section">
-                    <h3 className="section-title">📦 SESSION STORAGE</h3>
-                    <div className="storage-display">
-                      {Object.keys(apiData.sessionStorage).length === 0 ? (
-                        <p className="empty-storage">Vacío</p>
-                      ) : (
-                        <pre>{JSON.stringify(apiData.sessionStorage, null, 2)}</pre>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="result-section">
-                    <h3 className="section-title">💾 LOCAL STORAGE</h3>
-                    <div className="storage-display">
-                      {Object.keys(apiData.localStorage).length === 0 ? (
-                        <p className="empty-storage">Vacío</p>
-                      ) : (
-                        <pre>{JSON.stringify(apiData.localStorage, null, 2)}</pre>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="result-section">
-                    <h3 className="section-title">🍪 COOKIES</h3>
-                    <div className="storage-display">
-                      {Object.keys(apiData.cookies).length === 0 ? (
-                        <p className="empty-storage">Vacío</p>
-                      ) : (
-                        <pre>{JSON.stringify(apiData.cookies, null, 2)}</pre>
-                      )}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              <div className="result-section">
-                <h3 className="section-title">📋 HEADERS DE RESPUESTA</h3>
-                <div className="headers-display">
-                  {apiData.headers.map(([key, value], index) => (
-                    <div key={index} className="header-item">
-                      <span className="header-key">{key}:</span>
-                      <span className="header-value">{value}</span>
-                    </div>
-                  ))}
                 </div>
               </div>
             </div>

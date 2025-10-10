@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
+import './cyberpunk.css';
 
 function App() {
+  // Authentication state
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loginData, setLoginData] = useState({ username: '', password: '' });
+  const [loginLoading, setLoginLoading] = useState(false);
+  
+  // Existing search functionality state
   const [apiData, setApiData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [documentNumber, setDocumentNumber] = useState('1234888490');
@@ -11,6 +18,41 @@ function App() {
     { "label": "Falabella Chile", "value": "f6adf6a4-7d13-4485-87dd-f78d5997543c" },
     { "label": "Falabella Colombia", "value": "b0ea9675-3486-4b11-868e-0d383856ed3f" }
   ];
+
+  // Authentication functions
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoginLoading(true);
+    
+    // Credenciales válidas
+    const validCredentials = {
+      username: 'gerardo',
+      password: 'redteamftc'
+    };
+    
+    // Simulate authentication
+    setTimeout(() => {
+      if (loginData.username === validCredentials.username && 
+          loginData.password === validCredentials.password) {
+        setIsAuthenticated(true);
+        alert(`🔓 Acceso Concedido\n\n👤 Usuario: ${loginData.username}\n🛡️ Sistema de Seguridad: ACTIVADO\n🔐 Nivel de Acceso: ADMINISTRADOR\n\n[SISTEMA FALABELLA - MODO HACKER ACTIVADO]`);
+      } else {
+        alert('❌ ACCESO DENEGADO\n\nCredenciales inválidas. Intenta nuevamente.\n\n💡 Pista: Contacta al desarrollador para obtener acceso.');
+      }
+      setLoginLoading(false);
+    }, 1500);
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setLoginData({ username: '', password: '' });
+    alert('🔒 Sesión Terminada\n\nHasta la vista, hacker.');
+  };
+
+  const handleLoginInputChange = (e) => {
+    const { name, value } = e.target;
+    setLoginData(prev => ({ ...prev, [name]: value }));
+  };
   const handleButtonClick = async () => {
     setLoading(true);
     
@@ -129,24 +171,95 @@ function App() {
     }
   };
 
+  // Render login form if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="cyberpunk-container">
+        <header className="cyberpunk-header">
+          <h1 className="cyberpunk-title neon-glow">FALABELLA HACKER SYSTEM</h1>
+          <p className="cyberpunk-subtitle">Sistema de Infiltración de Datos - Acceso Restringido</p>
+        </header>
+        
+        <div className="login-container">
+          <form className="login-form" onSubmit={handleLogin}>
+            <h2 className="login-title neon-glow">ACCESO AUTORIZADO</h2>
+            
+            <div className="form-group">
+              <label className="form-label">👤 USUARIO:</label>
+              <input
+                type="text"
+                name="username"
+                value={loginData.username}
+                onChange={handleLoginInputChange}
+                placeholder="Nombre de usuario"
+                className="form-input"
+                disabled={loginLoading}
+                required
+              />
+            </div>
+            
+            <div className="form-group">
+              <label className="form-label">🔐 CONTRASEÑA:</label>
+              <input
+                type="password"
+                name="password"
+                value={loginData.password}
+                onChange={handleLoginInputChange}
+                placeholder="Contraseña de acceso"
+                className="form-input"
+                disabled={loginLoading}
+                required
+              />
+            </div>
+            
+            <button 
+              type="submit" 
+              className="cyberpunk-button"
+              disabled={loginLoading || !loginData.username || !loginData.password}
+            >
+              {loginLoading ? (
+                <>
+                  <span className="loading"></span>
+                  VERIFICANDO ACCESO...
+                </>
+              ) : (
+                '🚀 INICIAR SESIÓN'
+              )}
+            </button>
+          </form>
+        </div>
+        
+        <footer className="cyberpunk-footer">
+          <p className="footer-text">Desarrollado por Gerardo Eliasib - RedTeamFTC</p>
+        </footer>
+      </div>
+    );
+  }
+
+  // Main application interface (after login)
   return (
-    <div style={styles.container}>
-      <header style={styles.header}>
-        <h1 style={styles.title}>Buscador de Usuarios Falabella</h1>
-        <p style={styles.subtitle}>Busca usuarios por documento y visualiza datos de almacenamiento</p>
+    <div className="cyberpunk-container">
+      <header className="cyberpunk-header">
+        <button className="logout-button" onClick={handleLogout}>
+          🔒 LOGOUT
+        </button>
+        <h1 className="cyberpunk-title neon-glow">FALABELLA DATA HUNTER</h1>
+        <p className="cyberpunk-subtitle">Sistema de Búsqueda Avanzada - Modo Hacker Activado</p>
       </header>
       
-      <main style={styles.main}>
-        <div style={styles.searchContainer}>
-          <div style={styles.formRow}>
-            <div style={styles.formGroup}>
-              <label style={styles.label}>
-                🏢 Tenant:
+      <main className="cyberpunk-main">
+        <div className="search-panel glass neon-border">
+          <h2 className="search-title neon-glow">🎯 PANEL DE BÚSQUEDA</h2>
+          
+          <div className="form-row">
+            <div className="form-group">
+              <label className="form-label">
+                🏢 TARGET TENANT:
               </label>
               <select
                 value={selectedTenant}
                 onChange={(e) => setSelectedTenant(e.target.value)}
-                style={styles.select}
+                className="select-input"
                 disabled={loading}
               >
                 {tenants.map((tenant) => (
@@ -157,9 +270,9 @@ function App() {
               </select>
             </div>
             
-            <div style={styles.formGroup}>
-              <label style={styles.label}>
-                📄 Número de Documento:
+            <div className="form-group">
+              <label className="form-label">
+                📄 DOCUMENTO OBJETIVO:
               </label>
               <input
                 type="text"
@@ -170,166 +283,44 @@ function App() {
                     handleButtonClick();
                   }
                 }}
-                placeholder="Ingresa el número de documento"
-                style={styles.input}
+                placeholder="Número de documento a infiltrar"
+                className="form-input"
                 disabled={loading}
               />
             </div>
           </div>
           
-          {/* Indicador del Tenant ID */}
-          <div style={styles.tenantInfo}>
-            <small style={styles.tenantId}>
-              🆔 Tenant ID: <code>{selectedTenant}</code>
+          <div className="tenant-info">
+            <small className="tenant-id">
+              🆔 TENANT ID: <code>{selectedTenant}</code>
             </small>
           </div>
         </div>
         
-        <div style={styles.buttonContainer}>
+        <div className="button-container">
           <button 
             onClick={handleButtonClick}
             disabled={loading || !documentNumber.trim()}
-            style={{
-              ...styles.button,
-              backgroundColor: loading ? '#6c757d' : (!documentNumber.trim() ? '#dc3545' : '#007bff'),
-              cursor: (loading || !documentNumber.trim()) ? 'not-allowed' : 'pointer'
-            }}
+            className="search-button"
           >
-            {loading ? '🔄 Consultando API...' : '🔍 Buscar Usuario + Storage'}
+            {loading ? (
+              <>
+                <span className="loading"></span>
+                INFILTRANDO SISTEMA...
+              </>
+            ) : (
+              '🔍 EJECUTAR BÚSQUEDA AVANZADA'
+            )}
           </button>
         </div>
-        
       </main>
+      
+      <footer className="cyberpunk-footer">
+        <p className="footer-text">Desarrollado por Gerardo Eliasib - RedTeamFTC</p>
+      </footer>
     </div>
   );
 }
 
-const styles = {
-  container: {
-    fontFamily: 'Arial, sans-serif',
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: '20px',
-    backgroundColor: '#f5f5f5',
-    minHeight: '100vh',
-  },
-  header: {
-    textAlign: 'center',
-    marginBottom: '40px',
-    backgroundColor: '#fff',
-    padding: '30px',
-    borderRadius: '10px',
-    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-  },
-  title: {
-    color: '#333',
-    marginBottom: '10px',
-    fontSize: '2.5em',
-  },
-  subtitle: {
-    color: '#666',
-    fontSize: '1.2em',
-    margin: '0',
-  },
-  main: {
-    backgroundColor: '#fff',
-    padding: '30px',
-    borderRadius: '10px',
-    boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
-  },
-  searchContainer: {
-    marginBottom: '25px',
-    padding: '20px',
-    backgroundColor: '#f8f9fa',
-    borderRadius: '8px',
-    border: '1px solid #dee2e6',
-  },
-  formRow: {
-    display: 'flex',
-    gap: '20px',
-    alignItems: 'flex-end',
-    '@media (max-width: 768px)': {
-      flexDirection: 'column',
-      alignItems: 'stretch',
-    },
-  },
-  formGroup: {
-    flex: 1,
-  },
-  label: {
-    display: 'block',
-    marginBottom: '8px',
-    fontSize: '16px',
-    fontWeight: 'bold',
-    color: '#495057',
-  },
-  input: {
-    width: '100%',
-    padding: '12px 16px',
-    fontSize: '16px',
-    border: '2px solid #ced4da',
-    borderRadius: '6px',
-    outline: 'none',
-    transition: 'border-color 0.3s',
-    boxSizing: 'border-box',
-  },
-  select: {
-    width: '100%',
-    padding: '12px 16px',
-    fontSize: '16px',
-    border: '2px solid #ced4da',
-    borderRadius: '6px',
-    outline: 'none',
-    transition: 'border-color 0.3s',
-    boxSizing: 'border-box',
-    backgroundColor: 'white',
-    cursor: 'pointer',
-  },
-  tenantInfo: {
-    marginTop: '15px',
-    padding: '10px',
-    backgroundColor: '#e9ecef',
-    borderRadius: '4px',
-    textAlign: 'center',
-  },
-  tenantId: {
-    color: '#6c757d',
-    fontSize: '14px',
-  },
-  buttonContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '15px',
-    marginBottom: '30px',
-    alignItems: 'center',
-  },
-  button: {
-    backgroundColor: '#007bff',
-    color: 'white',
-    border: 'none',
-    padding: '15px 30px',
-    fontSize: '16px',
-    borderRadius: '5px',
-    cursor: 'pointer',
-    transition: 'background-color 0.3s',
-    minWidth: '250px',
-  },
-  info: {
-    backgroundColor: '#f8f9fa',
-    padding: '20px',
-    borderRadius: '5px',
-    borderLeft: '4px solid #007bff',
-  },
-  tokenStatus: {
-    marginTop: '10px',
-    padding: '8px 12px',
-    borderRadius: '4px',
-    fontSize: '14px',
-    textAlign: 'center',
-    backgroundColor: '#f8f9fa',
-    border: '1px solid #dee2e6',
-    color: '#495057',
-  },
-};
 
 export default App;

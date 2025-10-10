@@ -29,10 +29,13 @@ function App() {
     setCommerceTenant,
     userUid,
     setUserUid,
+    firstName,
+    setFirstName,
     tenants,
     handleUsersSearch,
     handleCommerceSearch,
     handleBankAccountsSearch,
+    handleUpdateUserName,
     setError
   } = useApiServices();
 
@@ -164,6 +167,11 @@ function App() {
             setSelectedTenant={setSelectedTenant}
             tenants={tenants}
             handleUsersSearch={handleUsersSearch}
+            userUid={userUid}
+            setUserUid={setUserUid}
+            firstName={firstName}
+            setFirstName={setFirstName}
+            handleUpdateUserName={handleUpdateUserName}
           />
         )}
 

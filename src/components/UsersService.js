@@ -7,7 +7,12 @@ const UsersService = ({
   selectedTenant, 
   setSelectedTenant, 
   tenants, 
-  handleUsersSearch 
+  handleUsersSearch,
+  userUid,
+  setUserUid,
+  firstName,
+  setFirstName,
+  handleUpdateUserName
 }) => {
   return (
     <div className="search-panel glass neon-border">
@@ -69,6 +74,65 @@ const UsersService = ({
             '🔍 BUSCAR USUARIOS'
           )}
         </button>
+      </div>
+      
+      {/* User Name Update Section */}
+      <div className="update-section">
+        <h3 className="update-title neon-glow">✏️ ACTUALIZAR NOMBRE DE USUARIO</h3>
+        
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">🆔 USER UID:</label>
+            <input
+              type="text"
+              value={userUid}
+              onChange={(e) => setUserUid(e.target.value)}
+              placeholder="ID del usuario a modificar"
+              className="form-input"
+              disabled={loading}
+            />
+          </div>
+          
+          <div className="form-group">
+            <label className="form-label">👤 NUEVO NOMBRE:</label>
+            <input
+              type="text"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+              onKeyPress={(e) => {
+                if (e.key === 'Enter' && !loading && firstName.trim() && userUid.trim()) {
+                  handleUpdateUserName();
+                }
+              }}
+              placeholder="Nuevo nombre del usuario"
+              className="form-input"
+              disabled={loading}
+            />
+          </div>
+        </div>
+        
+        <div className="tenant-info">
+          <small className="tenant-id">
+            🆔 USER UID: <code>{userUid}</code>
+          </small>
+        </div>
+        
+        <div className="button-container">
+          <button 
+            onClick={handleUpdateUserName}
+            disabled={loading || !firstName.trim() || !userUid.trim()}
+            className="update-button"
+          >
+            {loading ? (
+              <>
+                <span className="loading"></span>
+                ACTUALIZANDO NOMBRE...
+              </>
+            ) : (
+              '✏️ ACTUALIZAR NOMBRE'
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );

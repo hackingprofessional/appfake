@@ -378,6 +378,52 @@ body {
   transform: none;
 }
 
+/* Update Section Styles */
+.update-section {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 2px solid rgba(0, 255, 255, 0.3);
+}
+
+.update-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 1.5rem;
+  color: var(--neon-green);
+  margin-bottom: 25px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.update-button {
+  padding: 15px 40px;
+  background: linear-gradient(45deg, var(--neon-green), var(--neon-purple));
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-family: 'Orbitron', monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+}
+
+.update-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 
+    0 5px 15px rgba(0, 255, 65, 0.4),
+    0 0 30px rgba(0, 255, 65, 0.3);
+}
+
+.update-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
 /* Footer Styles */
 .cyberpunk-footer {
   background: var(--glass-bg);

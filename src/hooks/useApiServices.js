@@ -14,6 +14,9 @@ export const useApiServices = () => {
   
   // Bank Accounts service state
   const [userUid, setUserUid] = useState('6f81b550-bc93-11ee-8ce5-1d47617044ff');
+  
+  // User Update service state
+  const [firstName, setFirstName] = useState('');
 
   // Tenants configuration
   const tenants = [
@@ -27,7 +30,7 @@ export const useApiServices = () => {
     setError(null);
     
     try {
-      const response = await fetch(`https://www.falabella.services/user/v1/users?limit=10&page=1&documentNumber=${documentNumber}`, {
+      const response = await fetch(`https://www.falabella.services/user/v1/users?limit=10&page=1&documentNumber=${documentNumber}&includes=addresses,preferences`, {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -140,6 +143,56 @@ export const useApiServices = () => {
     }
   };
 
+  // Update User Name Function
+  const handleUpdateUserName = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const response = await fetch(`https://www.falabella.services/user/v1/users/${userUid}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Tenant-Id': selectedTenant,
+          'Accept': '*/*',
+          'Accept-Language': 'es-ES,es;q=0.9'
+        },
+        credentials: 'include',
+        mode: 'cors',
+        body: JSON.stringify({
+          data: {
+            user: {
+              userName: {
+                firstName: firstName
+              }
+            }
+          }
+        })
+      });
+
+      const responseData = await response.json();
+      
+      setApiData({
+        service: 'updateUserName',
+        response: responseData,
+        status: response.status,
+        statusText: response.statusText,
+        tenant: tenants.find(t => t.value === selectedTenant)?.label || 'Desconocido',
+        userUid,
+        firstName,
+        endpoint: 'user/update-name'
+      });
+
+      console.log('=== UPDATE USER NAME API RESPONSE ===', responseData);
+
+    } catch (error) {
+      console.error('Error en Update User Name API:', error);
+      setError(`Error al conectar con Update User Name API: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     // State
     apiData,
@@ -153,12 +206,15 @@ export const useApiServices = () => {
     setCommerceTenant,
     userUid,
     setUserUid,
+    firstName,
+    setFirstName,
     tenants,
     
     // Functions
     handleUsersSearch,
     handleCommerceSearch,
     handleBankAccountsSearch,
+    handleUpdateUserName,
     setError
   };
 };

@@ -7,11 +7,18 @@ function App() {
   const [loginData, setLoginData] = useState({ username: '', password: '' });
   const [loginLoading, setLoginLoading] = useState(false);
   
-  // Existing search functionality state
+  // Application state
+  const [currentService, setCurrentService] = useState('users'); // 'users' or 'audit'
   const [apiData, setApiData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  
+  // Users service state
   const [documentNumber, setDocumentNumber] = useState('1234888490');
   const [selectedTenant, setSelectedTenant] = useState('b0ea9675-3486-4b11-868e-0d383856ed3f');
+  
+  // Audit service state
+  const [auditTenant, setAuditTenant] = useState('f6adf6a4-7d13-4485-87dd-f78d5997543c');
 
   // Configuración de tenants extraída de REACT_APP_TENANTS
   const tenants = [
@@ -53,11 +60,12 @@ function App() {
     const { name, value } = e.target;
     setLoginData(prev => ({ ...prev, [name]: value }));
   };
-  const handleButtonClick = async () => {
+  // Users Search Function
+  const handleUsersSearch = async () => {
     setLoading(true);
+    setError(null);
     
     try {
-      // 1. Hacer petición a la API de Falabella usando credentials automáticas
       const response = await fetch(`https://www.falabella.services/user/v1/users?limit=10&page=1&documentNumber=${documentNumber}`, {
         method: 'GET',
         headers: {
@@ -66,28 +74,25 @@ function App() {
           'Accept': '*/*',
           'Accept-Language': 'es-ES,es;q=0.9'
         },
-        credentials: 'include', // Usa cookies/auth del navegador automáticamente
+        credentials: 'include',
         mode: 'cors'
       });
 
       const apiResponseData = await response.json();
-      setApiData(apiResponseData);
-
-      // 2. Obtener Session Storage local
+      
+      // Get storage data
       const sessionStorageData = {};
       for (let i = 0; i < sessionStorage.length; i++) {
         const key = sessionStorage.key(i);
         sessionStorageData[key] = sessionStorage.getItem(key);
       }
 
-      // 3. Obtener Local Storage local
       const localStorageData = {};
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         localStorageData[key] = localStorage.getItem(key);
       }
 
-      // 4. Obtener Cookies locales
       const cookies = {};
       if (document.cookie) {
         document.cookie.split(';').forEach(cookie => {
@@ -96,76 +101,72 @@ function App() {
         });
       }
 
-      // 5. Crear mensaje con toda la información
-      const selectedTenantLabel = tenants.find(t => t.value === selectedTenant)?.label || 'Desconocido';
-      let message = '=== BÚSQUEDA DE USUARIOS FALABELLA ===\n\n';
-      
-      // API Data
-      message += `🏢 TENANT: ${selectedTenantLabel}\n`;
-      message += `🔍 BÚSQUEDA POR DOCUMENTO: ${documentNumber}\n`;
-      message += `📊 STATUS: ${response.status} ${response.statusText}\n`;
-      message += `👥 USUARIOS ENCONTRADOS: ${apiResponseData.data?.users?.length || 0}\n`;
-      message += `📈 TOTAL EN BASE DE DATOS: ${apiResponseData.meta?.pagination?.total || 0}\n\n`;
-      
-      if (apiResponseData.data?.users?.length > 0) {
-        message += '👤 DETALLES DE USUARIOS:\n';
-        apiResponseData.data.users.forEach((user, index) => {
-          const fullName = `${user.userName?.firstName || ''} ${user.userName?.lastName1 || ''} ${user.userName?.lastName2 || ''}`.trim();
-          message += `\n${index + 1}. 📋 USUARIO:\n`;
-          message += `   • Nombre: ${fullName || 'N/A'}\n`;
-          message += `   • Email: ${user.email?.emailId || 'N/A'}\n`;
-          message += `   • Documento: ${user.document?.id || 'N/A'} (${user.document?.type || 'N/A'})\n`;
-          message += `   • Teléfono: ${user.primaryPhone?.number || 'N/A'}\n`;
-          message += `   • País: ${user.document?.country || 'N/A'}\n`;
-          message += `   • Tipo Usuario: ${user.userType || 'N/A'}\n`;
-          message += `   • Estado: ${user.iamUserId ? 'ACTIVO' : 'PENDIENTE'}\n`;
-        });
-      } else {
-        message += '❌ No se encontraron usuarios con ese número de documento.\n';
-      }
-      
-      message += '\n📦 SESSION STORAGE (LOCAL):\n';
-      if (Object.keys(sessionStorageData).length === 0) {
-        message += '  (Vacío)\n';
-      } else {
-        Object.entries(sessionStorageData).forEach(([key, value]) => {
-          message += `  ${key}: ${value}\n`;
-        });
-      }
-      
-      message += '\n💾 LOCAL STORAGE (LOCAL):\n';
-      if (Object.keys(localStorageData).length === 0) {
-        message += '  (Vacío)\n';
-      } else {
-        Object.entries(localStorageData).forEach(([key, value]) => {
-          message += `  ${key}: ${value}\n`;
-        });
-      }
-      
-      message += '\n🍪 COOKIES (LOCAL):\n';
-      if (Object.keys(cookies).length === 0) {
-        message += '  (Vacío)\n';
-      } else {
-        Object.entries(cookies).forEach(([key, value]) => {
-          message += `  ${key}: ${value}\n`;
-        });
-      }
+      // Set comprehensive data for display
+      setApiData({
+        service: 'users',
+        response: apiResponseData,
+        status: response.status,
+        statusText: response.statusText,
+        headers: [...response.headers.entries()],
+        tenant: tenants.find(t => t.value === selectedTenant)?.label || 'Desconocido',
+        documentNumber,
+        sessionStorage: sessionStorageData,
+        localStorage: localStorageData,
+        cookies
+      });
 
-      // Mostrar en alerta
-      alert(message);
-
-      // También imprimir en consola
-      console.log('=== INFORMACIÓN COMPLETA ===');
-      console.log('API Response:', apiResponseData);
-      console.log('Response Status:', response.status);
-      console.log('Response Headers:', [...response.headers.entries()]);
-      console.log('Session Storage:', sessionStorageData);
-      console.log('Local Storage:', localStorageData);
-      console.log('Cookies:', cookies);
+      console.log('=== USERS API RESPONSE ===', apiResponseData);
 
     } catch (error) {
-      console.error('Error al hacer la petición:', error);
-      alert(`❌ Error al conectar con la API:\n${error.message}\n\nRevisa la consola para más detalles.`);
+      console.error('Error en Users API:', error);
+      setError(`Error al conectar con Users API: ${error.message}`);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Audit Search Function
+  const handleAuditSearch = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const response = await fetch(`https://seller-settlements.falabella.services/audit/v2/audit/traces/search?tenantId=${auditTenant}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': '*/*',
+          'Accept-Language': 'es-ES,es;q=0.9',
+          'Origin': 'https://seller-settlement-audit-ui.web.app',
+          'Referer': 'https://seller-settlement-audit-ui.web.app/'
+        },
+        credentials: 'include',
+        mode: 'cors',
+        body: JSON.stringify({})
+      });
+
+      let responseData;
+      try {
+        responseData = await response.json();
+      } catch {
+        responseData = await response.text();
+      }
+
+      setApiData({
+        service: 'audit',
+        response: responseData,
+        status: response.status,
+        statusText: response.statusText,
+        headers: [...response.headers.entries()],
+        tenant: auditTenant,
+        endpoint: 'audit/traces/search'
+      });
+
+      console.log('=== AUDIT API RESPONSE ===', responseData);
+
+    } catch (error) {
+      console.error('Error en Audit API:', error);
+      setError(`Error al conectar con Audit API: ${error.message}`);
     } finally {
       setLoading(false);
     }
@@ -248,71 +249,238 @@ function App() {
       </header>
       
       <main className="cyberpunk-main">
-        <div className="search-panel glass neon-border">
-          <h2 className="search-title neon-glow">🎯 PANEL DE BÚSQUEDA</h2>
-          
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label">
-                🏢 TARGET TENANT:
-              </label>
-              <select
-                value={selectedTenant}
-                onChange={(e) => setSelectedTenant(e.target.value)}
-                className="select-input"
-                disabled={loading}
-              >
-                {tenants.map((tenant) => (
-                  <option key={tenant.value} value={tenant.value}>
-                    {tenant.label}
-                  </option>
-                ))}
-              </select>
+        {/* Service Selection */}
+        <div className="service-selector glass neon-border">
+          <h2 className="search-title neon-glow">🎯 SELECCIONAR SERVICIO</h2>
+          <div className="service-buttons">
+            <button 
+              className={`service-button ${currentService === 'users' ? 'active' : ''}`}
+              onClick={() => setCurrentService('users')}
+              disabled={loading}
+            >
+              👥 USERS SERVICE
+            </button>
+            <button 
+              className={`service-button ${currentService === 'audit' ? 'active' : ''}`}
+              onClick={() => setCurrentService('audit')}
+              disabled={loading}
+            >
+              📋 AUDIT SERVICE
+            </button>
+          </div>
+        </div>
+
+        {/* Users Service Panel */}
+        {currentService === 'users' && (
+          <div className="search-panel glass neon-border">
+            <h2 className="search-title neon-glow">👥 USERS - FALABELLA SERVICES</h2>
+            
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">🏢 TARGET TENANT:</label>
+                <select
+                  value={selectedTenant}
+                  onChange={(e) => setSelectedTenant(e.target.value)}
+                  className="select-input"
+                  disabled={loading}
+                >
+                  {tenants.map((tenant) => (
+                    <option key={tenant.value} value={tenant.value}>
+                      {tenant.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              
+              <div className="form-group">
+                <label className="form-label">📄 DOCUMENTO OBJETIVO:</label>
+                <input
+                  type="text"
+                  value={documentNumber}
+                  onChange={(e) => setDocumentNumber(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter' && !loading && documentNumber.trim()) {
+                      handleUsersSearch();
+                    }
+                  }}
+                  placeholder="Número de documento a infiltrar"
+                  className="form-input"
+                  disabled={loading}
+                />
+              </div>
             </div>
             
-            <div className="form-group">
-              <label className="form-label">
-                📄 DOCUMENTO OBJETIVO:
-              </label>
-              <input
-                type="text"
-                value={documentNumber}
-                onChange={(e) => setDocumentNumber(e.target.value)}
-                onKeyPress={(e) => {
-                  if (e.key === 'Enter' && !loading && documentNumber.trim()) {
-                    handleButtonClick();
-                  }
-                }}
-                placeholder="Número de documento a infiltrar"
-                className="form-input"
-                disabled={loading}
-              />
+            <div className="tenant-info">
+              <small className="tenant-id">
+                🆔 TENANT ID: <code>{selectedTenant}</code>
+              </small>
+            </div>
+            
+            <div className="button-container">
+              <button 
+                onClick={handleUsersSearch}
+                disabled={loading || !documentNumber.trim()}
+                className="search-button"
+              >
+                {loading ? (
+                  <>
+                    <span className="loading"></span>
+                    INFILTRANDO USERS API...
+                  </>
+                ) : (
+                  '🔍 BUSCAR USUARIOS'
+                )}
+              </button>
             </div>
           </div>
-          
-          <div className="tenant-info">
-            <small className="tenant-id">
-              🆔 TENANT ID: <code>{selectedTenant}</code>
-            </small>
+        )}
+
+        {/* Audit Service Panel */}
+        {currentService === 'audit' && (
+          <div className="search-panel glass neon-border">
+            <h2 className="search-title neon-glow">📋 AUDIT - SELLER SETTLEMENTS</h2>
+            
+            <div className="form-row">
+              <div className="form-group">
+                <label className="form-label">🏢 AUDIT TENANT:</label>
+                <select
+                  value={auditTenant}
+                  onChange={(e) => setAuditTenant(e.target.value)}
+                  className="select-input"
+                  disabled={loading}
+                >
+                  {tenants.map((tenant) => (
+                    <option key={tenant.value} value={tenant.value}>
+                      {tenant.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            
+            <div className="tenant-info">
+              <small className="tenant-id">
+                🆔 TENANT ID: <code>{auditTenant}</code>
+              </small>
+            </div>
+            
+            <div className="button-container">
+              <button 
+                onClick={handleAuditSearch}
+                disabled={loading}
+                className="search-button"
+              >
+                {loading ? (
+                  <>
+                    <span className="loading"></span>
+                    INFILTRANDO AUDIT API...
+                  </>
+                ) : (
+                  '🔍 BUSCAR AUDIT TRACES'
+                )}
+              </button>
+            </div>
           </div>
-        </div>
-        
-        <div className="button-container">
-          <button 
-            onClick={handleButtonClick}
-            disabled={loading || !documentNumber.trim()}
-            className="search-button"
-          >
-            {loading ? (
-              <>
-                <span className="loading"></span>
-                INFILTRANDO SISTEMA...
-              </>
-            ) : (
-              '🔍 EJECUTAR BÚSQUEDA AVANZADA'
-            )}
-          </button>
-        </div>
+        )}
+
+        {/* Error Display */}
+        {error && (
+          <div className="error-panel glass">
+            <h3 className="error-title">❌ ERROR DE CONEXIÓN</h3>
+            <p className="error-message">{error}</p>
+          </div>
+        )}
+
+        {/* Results Display */}
+        {apiData && (
+          <div className="results-panel glass neon-border">
+            <h2 className="results-title neon-glow">
+              📊 RESULTADOS - {apiData.service.toUpperCase()} SERVICE
+            </h2>
+            
+            <div className="results-content">
+              <div className="result-section">
+                <h3 className="section-title">📈 INFORMACIÓN DE RESPUESTA</h3>
+                <div className="info-grid">
+                  <div className="info-item">
+                    <span className="info-label">Status:</span>
+                    <span className={`info-value status-${apiData.status}`}>
+                      {apiData.status} {apiData.statusText}
+                    </span>
+                  </div>
+                  {apiData.tenant && (
+                    <div className="info-item">
+                      <span className="info-label">Tenant:</span>
+                      <span className="info-value">{apiData.tenant}</span>
+                    </div>
+                  )}
+                  {apiData.documentNumber && (
+                    <div className="info-item">
+                      <span className="info-label">Documento:</span>
+                      <span className="info-value">{apiData.documentNumber}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="result-section">
+                <h3 className="section-title">🔍 DATOS DE RESPUESTA</h3>
+                <div className="json-display">
+                  <pre>{JSON.stringify(apiData.response, null, 2)}</pre>
+                </div>
+              </div>
+
+              {apiData.service === 'users' && (
+                <>
+                  <div className="result-section">
+                    <h3 className="section-title">📦 SESSION STORAGE</h3>
+                    <div className="storage-display">
+                      {Object.keys(apiData.sessionStorage).length === 0 ? (
+                        <p className="empty-storage">Vacío</p>
+                      ) : (
+                        <pre>{JSON.stringify(apiData.sessionStorage, null, 2)}</pre>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="result-section">
+                    <h3 className="section-title">💾 LOCAL STORAGE</h3>
+                    <div className="storage-display">
+                      {Object.keys(apiData.localStorage).length === 0 ? (
+                        <p className="empty-storage">Vacío</p>
+                      ) : (
+                        <pre>{JSON.stringify(apiData.localStorage, null, 2)}</pre>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="result-section">
+                    <h3 className="section-title">🍪 COOKIES</h3>
+                    <div className="storage-display">
+                      {Object.keys(apiData.cookies).length === 0 ? (
+                        <p className="empty-storage">Vacío</p>
+                      ) : (
+                        <pre>{JSON.stringify(apiData.cookies, null, 2)}</pre>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div className="result-section">
+                <h3 className="section-title">📋 HEADERS DE RESPUESTA</h3>
+                <div className="headers-display">
+                  {apiData.headers.map(([key, value], index) => (
+                    <div key={index} className="header-item">
+                      <span className="header-key">{key}:</span>
+                      <span className="header-value">{value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
       
       <footer className="cyberpunk-footer">
